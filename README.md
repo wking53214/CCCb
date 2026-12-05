@@ -24,7 +24,7 @@ Both measurements are deterministic and need no outside dependencies.
 ## Role Within ≡TACK
 
 - **What it is.** A text similarity measurement plug-in for CCC.
-- **Authority matrix.** Evaluation, including the yes or no. Each of the two deterministic measures (duplicate and recurrence) ends in a cut-off that is fixed in this package (see "Settings in force"): `duplicate_of` and `recurrence_of` return a match, or `None`. CCC acts on that answer and holds no duplicate or recurrence number of its own, so where the line falls is set here, not in CCC (INSPECTED 2026-11-17 in CCC `2379de8`, `ccc/system.py`). CCCb keeps no records: its indexes hold the texts a caller adds, in memory only. It does not enforce, authorize, authenticate or define policy beyond those cut-offs. Its optional CNS connector only builds a bindable finding.
+- **Authority matrix.** Evaluation, including the yes or no. Each of the two deterministic measures (duplicate and recurrence) ends in a cut-off that is fixed in this package (see "Settings in force"): `duplicate_of` and `recurrence_of` return a match, or `None`. CCC also holds its own duplicate and recurrence cut-offs and applies them again to every answer (INSPECTED 2026-12-05 in CCC `9f06466`, `ccc/system.py` and `ccc/text_matching.py`), so a match counts only if it also passes CCC's line, and CCC's line is the one that decides. CCCb keeps no records: its indexes hold the texts a caller adds, in memory only. It does not enforce, authorize, authenticate or define policy beyond those cut-offs. Its optional CNS connector only builds a bindable finding.
 - **Does not own.** What a match means (CCC), or the verdict (CNS binds it).
 - **Depends on.** The standard library. CNS is an optional extra.
 - **Depended on by.** CCC (optional `match` extra), Link (optional `match` extra), observe-perceive (its `chain` extra, used by its CCC adapter), and CNS (optional connector). The three that pin CCCb pin three different commits. See the table below (re-checked 2026-11-17).
@@ -70,7 +70,7 @@ CCCb was split out of CCC at commit `d039efd`. Full history is in CCC's git log.
 
 ## What it does not do
 
-- It stores no records and does not decide what a match leads to. Whether a duplicate counts as a new occurrence, or a recurrence may raise an anomaly, is CCC's rule. The yes or no itself is made here, against the fixed numbers in "Settings in force", and CCC does not re-check it.
+- It stores no records and does not decide what a match leads to. Whether a duplicate counts as a new occurrence, or a recurrence may raise an anomaly, is CCC's rule. CCCb makes a yes or no first, against the numbers in "Settings in force", and CCC then applies its own cut-offs to that answer again (CCC refuses a matcher whose cut-off is stricter than its own).
 - The duplicate measure is easy to slip past. It needs a 40-character shared span, treats upper and lower case and spacing as different, and reads only the first 50,000 characters. An upper-cased copy, a copy with doubled spaces, or an identical 38-character text is not called a duplicate. The recurrence measure does flag all of these (checked 2026-11-10), and CCC counts a recurrence as an occurrence, so a resubmission can advance a pattern. CCC lists this as a known limit.
 - It does not prove a text is genuine. Two forgeries can match each other perfectly. A match only means the overlap is unlikely to be accidental.
 - It is not semantic. Meaning-based similarity is handled separately: Ecology's `EcologySemanticIndex` implements CCC's `SemanticIndex` interface.

@@ -36,7 +36,7 @@ These counts come from the committed test suite. The manual sweep is not part of
 ## Known gaps
 
 - The duplicate measure is easy to slip past: it is case and whitespace sensitive, needs a 40-character shared span, and reads only the first 50,000 characters. The recurrence measure flags the copies tried (upper-cased, doubled spaces, identical 38 characters, 80,000 characters of padding). CCC counts a recurrence as an occurrence, so a resubmission can advance a pattern. Whether to fix this in CCCb is an open decision. CCC's README records it as a known limit.
-- The duplicate and recurrence thresholds live in CCCb, next to the math. CCC owns the decision about what a match means, but not yet these numbers.
+- The duplicate and recurrence thresholds live in CCCb, next to the math. CCC owns the decision about what a match means, and it also holds its own cut-offs and applies them again to every answer (CCC `9f06466`, `ccc/text_matching.py`), so CCCb's numbers are a first line, not the last.
 - The duplicate score is a heuristic, not a calibrated probability. It does not account for searching across many prior records.
 - Link pins CCCb to `8e3c779`, 20 commits behind `main` at `5c1eff7` and before the alignment fix. CCC pins `737cf0e`.
 - Node.js 20 deprecation warnings appear in CI for the checkout and setup-python actions. Upgrade planned, not done.
