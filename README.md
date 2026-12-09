@@ -21,16 +21,34 @@ Both measurements are deterministic and need no outside dependencies.
 
 `anti_probability` is the heuristic coincidence score described above. Indexes live in memory only, so a caller that persists texts must re-add them after a restart.
 
+## Quick start (standalone, no CCC)
+
+Install from a clone with `pip install .` (or from GitHub with `pip install "cccb @ git+https://github.com/wking53214/CCCb.git"`; no package named `cccb` is published on the package index). Python 3.11 or newer. Then:
+
+    from cccb import TextMatcher
+
+    matcher = TextMatcher()
+    matcher.add("note-1", "The quarterly ledger reconciliation failed on the third attempt because the hash chain was broken at row nine hundred.")
+
+    matcher.duplicate_of("The quarterly ledger reconciliation failed on the third attempt because the hash chain was broken at row nine hundred, again.")
+    # ('note-1', 1.6343221227561543e-46, 117)
+    matcher.recurrence_of("the ledger reconciliation failed on the third attempt because the hash chain was broken")
+    # ('note-1', 0.6923076923076923, (('note-1', 0.6923076923076923),))
+    matcher.duplicate_of("A short unrelated sentence.")
+    # None
+
+The three calls ran as shown on 2026-12-09 at `9a2b148`, Python 3.13. The default thresholds are in "Settings in force".
+
 ## Role Within ≡TACK
 
 - **What it is.** A text similarity measurement plug-in for CCC.
-- **Authority matrix.** Evaluation, including the yes or no. Each of the two deterministic measures (duplicate and recurrence) ends in a cut-off that is fixed in this package (see "Settings in force"): `duplicate_of` and `recurrence_of` return a match, or `None`. CCC also holds its own duplicate and recurrence cut-offs and applies them again to every answer (INSPECTED 2026-12-05 in CCC `9f06466`, `ccc/system.py` and `ccc/text_matching.py`), so a match counts only if it also passes CCC's line, and CCC's line is the one that decides. CCCb keeps no records: its indexes hold the texts a caller adds, in memory only. It does not enforce, authorize, authenticate or define policy beyond those cut-offs. Its optional CNS connector only builds a bindable finding.
+- **Authority matrix.** Evaluation, including the yes or no. Each of the two deterministic measures (duplicate and recurrence) ends in a cut-off whose default is set in this package and can be overridden by the caller (see "Settings in force"): `duplicate_of` and `recurrence_of` return a match, or `None`. CCC also holds its own duplicate and recurrence cut-offs and applies them again to every answer (INSPECTED 2026-12-05 in CCC `9f06466`, `ccc/system.py` and `ccc/text_matching.py`), so a match counts only if it also passes CCC's line, and CCC's line is the one that decides. CCCb keeps no records: its indexes hold the texts a caller adds, in memory only. It does not enforce, authorize, authenticate or define policy beyond those cut-offs. Its optional CNS connector only builds a bindable finding.
 - **Does not own.** What a match means (CCC), or the verdict (CNS binds it).
 - **Depends on.** The standard library. CNS is an optional extra.
 - **Depended on by.** CCC (optional `match` extra), Link (optional `match` extra), observe-perceive (its `chain` extra, used by its CCC adapter), and CNS (optional connector). The three that pin CCCb pin three different commits. See the table below (re-checked 2026-11-17).
 - **Fail behavior.** Without CNS, asking for a digest raises `CnsNotInstalled`. The duplicate measure is easy to slip past (case, spacing, short spans), and a match does not prove a text is genuine.
 
-EXECUTED 2026-11-17 at `5d27a12`, Python 3.13, in two fresh environments. With only this package and pytest installed (the command in "Tests"): 36 passed, 1 skipped (the connector test file, which needs CNS). With the `cns` extra installed and `CCCB_REQUIRE_CNS=1`, the way CI's second job runs: 129 passed, 0 skipped, at CNS v4.0.0 (the pin then) and at v4.1.0. `ruff check .` is clean with the CI's ruff version. The manual sweep script: 0 of 4,500 cases short. The 129 recorded here on 2026-11-15 is the second figure. Not run: GitHub CI, Python 3.11 and 3.12.
+EXECUTED 2026-11-17 at `5d27a12`, Python 3.13, in two fresh environments. With only this package and pytest installed (the command in "Tests"): 36 passed, 1 skipped (the connector test file, which needs CNS). With the `cns` extra installed and `CCCB_REQUIRE_CNS=1`, the way CI's second job runs: 129 passed, 0 skipped, at CNS v4.0.0 (the pin then) and at v4.1.0. `ruff check .` is clean with the CI's ruff version. The manual sweep script: 0 of 4,500 cases short. The 129 recorded here on 2026-11-15 is the second figure. Not run: GitHub CI, Python 3.11 and 3.12. Re-run 2026-12-09 at `5b36c4a`, Python 3.13: 41 passed, 1 skipped with only this package and pytest installed; 134 passed, 0 skipped with the `cns` extra at CNS v4.4.0 and `CCCB_REQUIRE_CNS=1`.
 
 ## Where this fits in ≡TACK
 
@@ -44,11 +62,11 @@ CCCb is a shared library, not a stage in any chain. In the evidence spine (the c
 - **Three jobs.** CCC decides what a match means. CCCb measures how alike two texts are. CNS binds a verdict to the content it judged.
 - **Not a spine repo.** CNS's spine script does not mention CCCb, and none of HERALD, Conservation_Kernel or Governance_Gateway references it.
 
-Who uses it (re-checked 2026-11-17 against each repo's main; CCCb main is `5d27a12`):
+Who uses it (re-checked 2026-11-17 against each repo's main; CCCb main was `5b36c4a` when re-checked on 2026-12-09, which is also when the CCC row was last checked):
 
 | Repo | How it uses CCCb |
 |---|---|
-| [CCC](https://github.com/wking53214/CCC) | Optional `match` extra, pinned to `737cf0e`, 8 commits behind main. Since that commit the package differs by one comment line; the rest is docs, the CNS pin and two one-line test edits. Runtime code never imports CCCb; 11 test files do. |
+| [CCC](https://github.com/wking53214/CCC) | Optional `match` extra, pinned to `9419341`, 10 commits behind main `5b36c4a` (checked 2026-12-09). Since that commit the package files are unchanged; the rest is docs, the CNS pin and one one-line test edit. Runtime code never imports CCCb; 11 test files do. |
 | [Link](https://github.com/wking53214/Link) | Optional `match` extra, pinned to older `8e3c779`, 26 commits behind main and before the alignment fix. One module (`link/calibration.py`) and two test files import it. |
 | [observe-perceive](https://github.com/wking53214/observe-perceive) | Its `chain` extra pins `2391191`, 38 commits behind main. Its CCC adapter uses a sibling `CCCb` folder first when one exists, and the installed pin otherwise. |
 | [CNS](https://github.com/wking53214/CNS) | Lists CCCb as an optional connector that loads `cns.gate` on demand. The spine script does not call it. |
@@ -86,11 +104,17 @@ CCCb was split out of CCC at commit `d039efd`. Full history is in CCC's git log.
 | Minimum signature size | 4 significant words |
 | Maximum comparison length | 50,000 characters |
 
+The two thresholds are defaults. A caller can pass its own to `TextMatcher(duplicate_threshold=..., recurrence_threshold=...)`, each a number above 0 and at most 1 (anything else raises), and the matcher then uses those; the other three are module constants, not arguments.
+
 The duplicate score is a heuristic estimate, not a calibrated probability: the entropy figure is a fixed English estimate, and the score does not account for searching across many prior records.
+
+## Determinism
+
+The same texts give the same answers in every process. Nothing in the package reads a clock, uses randomness or depends on the order of a hash set: candidate ids are visited in sorted order, and the best duplicate is chosen by score, then match length. `tests/test_matching_determinism.py` checks this by running the measurement in fresh interpreters under many hash seeds and comparing the output. Not checked: other Python versions or operating systems, and other Unicode database versions (the text folding uses Unicode NFKD, whose output could in principle differ between builds).
 
 ## Optional CNS connector
 
-CCCb runs without CNS. To use the connector, install the extra from a clone with `pip install '.[cns]'`, or from GitHub with `pip install "cccb[cns] @ git+https://github.com/wking53214/CCCb.git"`. The connector's error message prints the GitHub form, because the short form `pip install 'cccb[cns]'` does not work: no package named `cccb` is published on the package index (EXECUTED 2026-11-17). The extra pins CNS to the tag `v4.3.0`. Without CNS, asking for a digest raises `CnsNotInstalled` and nothing else changes.
+CCCb runs without CNS. To use the connector, install the extra from a clone with `pip install '.[cns]'`, or from GitHub with `pip install "cccb[cns] @ git+https://github.com/wking53214/CCCb.git"`. The connector's error message prints the GitHub form, because the short form `pip install 'cccb[cns]'` does not work: no package named `cccb` is published on the package index (EXECUTED 2026-11-17). The extra pins CNS to the tag `v4.4.0`. Without CNS, asking for a digest raises `CnsNotInstalled` and nothing else changes.
 
 The connector (`cccb/cns_connector.py`) is the only place that knows CNS exists. It builds a finding for an ordered pair of texts: a hash of each text (the texts are not copied), the score, the thresholds in force, and whether the measurement cleared its threshold. A finding can be digested with CNS, and `binds` checks that a CNS gate result carries the same subject and digest as that finding. Change either text, swap the pair, or change a threshold, and the binding fails. Binding does not prove who issued the result, that it passed, or that anything was authorized.
 
