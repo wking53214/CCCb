@@ -24,7 +24,7 @@ Both measurements are deterministic and need no outside dependencies.
 ## Role Within ≡TACK
 
 - **What it is.** A text similarity measurement plug-in for CCC.
-- **Authority matrix.** Evaluation, including the yes or no. Each of the two deterministic measures (duplicate and recurrence) ends in a cut-off that is fixed in this package (see "Settings in force"): `duplicate_of` and `recurrence_of` return a match, or `None`. CCC also holds its own duplicate and recurrence cut-offs and applies them again to every answer (INSPECTED 2026-12-05 in CCC `9f06466`, `ccc/system.py` and `ccc/text_matching.py`), so a match counts only if it also passes CCC's line, and CCC's line is the one that decides. CCCb keeps no records: its indexes hold the texts a caller adds, in memory only. It does not enforce, authorize, authenticate or define policy beyond those cut-offs. Its optional CNS connector only builds a bindable finding.
+- **Authority matrix.** Evaluation, including the yes or no. Each of the two deterministic measures (duplicate and recurrence) ends in a cut-off whose default is set in this package and can be overridden by the caller (see "Settings in force"): `duplicate_of` and `recurrence_of` return a match, or `None`. CCC also holds its own duplicate and recurrence cut-offs and applies them again to every answer (INSPECTED 2026-12-05 in CCC `9f06466`, `ccc/system.py` and `ccc/text_matching.py`), so a match counts only if it also passes CCC's line, and CCC's line is the one that decides. CCCb keeps no records: its indexes hold the texts a caller adds, in memory only. It does not enforce, authorize, authenticate or define policy beyond those cut-offs. Its optional CNS connector only builds a bindable finding.
 - **Does not own.** What a match means (CCC), or the verdict (CNS binds it).
 - **Depends on.** The standard library. CNS is an optional extra.
 - **Depended on by.** CCC (optional `match` extra), Link (optional `match` extra), observe-perceive (its `chain` extra, used by its CCC adapter), and CNS (optional connector). The three that pin CCCb pin three different commits. See the table below (re-checked 2026-11-17).
@@ -85,6 +85,8 @@ CCCb was split out of CCC at commit `d039efd`. Full history is in CCC's git log.
 | Recurrence threshold | 0.5 |
 | Minimum signature size | 4 significant words |
 | Maximum comparison length | 50,000 characters |
+
+The two thresholds are defaults. A caller can pass its own to `TextMatcher(duplicate_threshold=..., recurrence_threshold=...)`, each a number above 0 and at most 1 (anything else raises), and the matcher then uses those; the other three are module constants, not arguments.
 
 The duplicate score is a heuristic estimate, not a calibrated probability: the entropy figure is a fixed English estimate, and the score does not account for searching across many prior records.
 
