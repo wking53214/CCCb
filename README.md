@@ -21,6 +21,24 @@ Both measurements are deterministic and need no outside dependencies.
 
 `anti_probability` is the heuristic coincidence score described above. Indexes live in memory only, so a caller that persists texts must re-add them after a restart.
 
+## Quick start (standalone, no CCC)
+
+Install from a clone with `pip install .` (or from GitHub with `pip install "cccb @ git+https://github.com/wking53214/CCCb.git"`; no package named `cccb` is published on the package index). Python 3.11 or newer. Then:
+
+    from cccb import TextMatcher
+
+    matcher = TextMatcher()
+    matcher.add("note-1", "The quarterly ledger reconciliation failed on the third attempt because the hash chain was broken at row nine hundred.")
+
+    matcher.duplicate_of("The quarterly ledger reconciliation failed on the third attempt because the hash chain was broken at row nine hundred, again.")
+    # ('note-1', 1.6343221227561543e-46, 117)
+    matcher.recurrence_of("the ledger reconciliation failed on the third attempt because the hash chain was broken")
+    # ('note-1', 0.6923076923076923, (('note-1', 0.6923076923076923),))
+    matcher.duplicate_of("A short unrelated sentence.")
+    # None
+
+The three calls ran as shown on 2026-12-09 at `9a2b148`, Python 3.13. The default thresholds are in "Settings in force".
+
 ## Role Within ≡TACK
 
 - **What it is.** A text similarity measurement plug-in for CCC.
@@ -89,6 +107,10 @@ CCCb was split out of CCC at commit `d039efd`. Full history is in CCC's git log.
 The two thresholds are defaults. A caller can pass its own to `TextMatcher(duplicate_threshold=..., recurrence_threshold=...)`, each a number above 0 and at most 1 (anything else raises), and the matcher then uses those; the other three are module constants, not arguments.
 
 The duplicate score is a heuristic estimate, not a calibrated probability: the entropy figure is a fixed English estimate, and the score does not account for searching across many prior records.
+
+## Determinism
+
+The same texts give the same answers in every process. Nothing in the package reads a clock, uses randomness or depends on the order of a hash set: candidate ids are visited in sorted order, and the best duplicate is chosen by score, then match length. `tests/test_matching_determinism.py` checks this by running the measurement in fresh interpreters under many hash seeds and comparing the output. Not checked: other Python versions or operating systems, and other Unicode database versions (the text folding uses Unicode NFKD, whose output could in principle differ between builds).
 
 ## Optional CNS connector
 
