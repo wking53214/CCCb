@@ -62,11 +62,11 @@ CCCb is a shared library, not a stage in any chain. In the evidence spine (the c
 - **Three jobs.** CCC decides what a match means. CCCb measures how alike two texts are. CNS binds a verdict to the content it judged.
 - **Not a spine repo.** CNS's spine script does not mention CCCb, and none of HERALD, Conservation_Kernel or Governance_Gateway references it.
 
-Who uses it (re-checked 2026-11-17 against each repo's main; CCCb main was `b755238` when re-checked on 2026-12-09, which is also when the CCC row was last checked):
+Who uses it (re-checked 2026-11-17 against each repo's main; CCCb main was `5b36c4a` when re-checked on 2026-12-09, which is also when the CCC row was last checked):
 
 | Repo | How it uses CCCb |
 |---|---|
-| [CCC](https://github.com/wking53214/CCC) | Optional `match` extra, pinned to `9419341`, 8 commits behind main `b755238` (checked 2026-12-09). Since that commit the package files are unchanged; the rest is docs, the CNS pin and one one-line test edit. Runtime code never imports CCCb; 11 test files do. |
+| [CCC](https://github.com/wking53214/CCC) | Optional `match` extra, pinned to `9419341`, 10 commits behind main `5b36c4a` (checked 2026-12-09). Since that commit the package files are unchanged; the rest is docs, the CNS pin and one one-line test edit. Runtime code never imports CCCb; 11 test files do. |
 | [Link](https://github.com/wking53214/Link) | Optional `match` extra, pinned to older `8e3c779`, 26 commits behind main and before the alignment fix. One module (`link/calibration.py`) and two test files import it. |
 | [observe-perceive](https://github.com/wking53214/observe-perceive) | Its `chain` extra pins `2391191`, 38 commits behind main. Its CCC adapter uses a sibling `CCCb` folder first when one exists, and the installed pin otherwise. |
 | [CNS](https://github.com/wking53214/CNS) | Lists CCCb as an optional connector that loads `cns.gate` on demand. The spine script does not call it. |
