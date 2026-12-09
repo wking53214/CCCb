@@ -30,7 +30,7 @@ Both measurements are deterministic and need no outside dependencies.
 - **Depended on by.** CCC (optional `match` extra), Link (optional `match` extra), observe-perceive (its `chain` extra, used by its CCC adapter), and CNS (optional connector). The three that pin CCCb pin three different commits. See the table below (re-checked 2026-11-17).
 - **Fail behavior.** Without CNS, asking for a digest raises `CnsNotInstalled`. The duplicate measure is easy to slip past (case, spacing, short spans), and a match does not prove a text is genuine.
 
-EXECUTED 2026-11-17 at `5d27a12`, Python 3.13, in two fresh environments. With only this package and pytest installed (the command in "Tests"): 36 passed, 1 skipped (the connector test file, which needs CNS). With the `cns` extra installed and `CCCB_REQUIRE_CNS=1`, the way CI's second job runs: 129 passed, 0 skipped, at CNS v4.0.0 (the pin then) and at v4.1.0. `ruff check .` is clean with the CI's ruff version. The manual sweep script: 0 of 4,500 cases short. The 129 recorded here on 2026-11-15 is the second figure. Not run: GitHub CI, Python 3.11 and 3.12.
+EXECUTED 2026-11-17 at `5d27a12`, Python 3.13, in two fresh environments. With only this package and pytest installed (the command in "Tests"): 36 passed, 1 skipped (the connector test file, which needs CNS). With the `cns` extra installed and `CCCB_REQUIRE_CNS=1`, the way CI's second job runs: 129 passed, 0 skipped, at CNS v4.0.0 (the pin then) and at v4.1.0. `ruff check .` is clean with the CI's ruff version. The manual sweep script: 0 of 4,500 cases short. The 129 recorded here on 2026-11-15 is the second figure. Not run: GitHub CI, Python 3.11 and 3.12. Re-run 2026-12-09 at `5b36c4a`, Python 3.13: 41 passed, 1 skipped with only this package and pytest installed; 134 passed, 0 skipped with the `cns` extra at CNS v4.4.0 and `CCCB_REQUIRE_CNS=1`.
 
 ## Where this fits in ≡TACK
 
@@ -44,11 +44,11 @@ CCCb is a shared library, not a stage in any chain. In the evidence spine (the c
 - **Three jobs.** CCC decides what a match means. CCCb measures how alike two texts are. CNS binds a verdict to the content it judged.
 - **Not a spine repo.** CNS's spine script does not mention CCCb, and none of HERALD, Conservation_Kernel or Governance_Gateway references it.
 
-Who uses it (re-checked 2026-11-17 against each repo's main; CCCb main is `5d27a12`):
+Who uses it (re-checked 2026-11-17 against each repo's main; CCCb main was `b755238` when re-checked on 2026-12-09, which is also when the CCC row was last checked):
 
 | Repo | How it uses CCCb |
 |---|---|
-| [CCC](https://github.com/wking53214/CCC) | Optional `match` extra, pinned to `737cf0e`, 8 commits behind main. Since that commit the package differs by one comment line; the rest is docs, the CNS pin and two one-line test edits. Runtime code never imports CCCb; 11 test files do. |
+| [CCC](https://github.com/wking53214/CCC) | Optional `match` extra, pinned to `9419341`, 8 commits behind main `b755238` (checked 2026-12-09). Since that commit the package files are unchanged; the rest is docs, the CNS pin and one one-line test edit. Runtime code never imports CCCb; 11 test files do. |
 | [Link](https://github.com/wking53214/Link) | Optional `match` extra, pinned to older `8e3c779`, 26 commits behind main and before the alignment fix. One module (`link/calibration.py`) and two test files import it. |
 | [observe-perceive](https://github.com/wking53214/observe-perceive) | Its `chain` extra pins `2391191`, 38 commits behind main. Its CCC adapter uses a sibling `CCCb` folder first when one exists, and the installed pin otherwise. |
 | [CNS](https://github.com/wking53214/CNS) | Lists CCCb as an optional connector that loads `cns.gate` on demand. The spine script does not call it. |
@@ -90,7 +90,7 @@ The duplicate score is a heuristic estimate, not a calibrated probability: the e
 
 ## Optional CNS connector
 
-CCCb runs without CNS. To use the connector, install the extra from a clone with `pip install '.[cns]'`, or from GitHub with `pip install "cccb[cns] @ git+https://github.com/wking53214/CCCb.git"`. The connector's error message prints the GitHub form, because the short form `pip install 'cccb[cns]'` does not work: no package named `cccb` is published on the package index (EXECUTED 2026-11-17). The extra pins CNS to the tag `v4.3.0`. Without CNS, asking for a digest raises `CnsNotInstalled` and nothing else changes.
+CCCb runs without CNS. To use the connector, install the extra from a clone with `pip install '.[cns]'`, or from GitHub with `pip install "cccb[cns] @ git+https://github.com/wking53214/CCCb.git"`. The connector's error message prints the GitHub form, because the short form `pip install 'cccb[cns]'` does not work: no package named `cccb` is published on the package index (EXECUTED 2026-11-17). The extra pins CNS to the tag `v4.4.0`. Without CNS, asking for a digest raises `CnsNotInstalled` and nothing else changes.
 
 The connector (`cccb/cns_connector.py`) is the only place that knows CNS exists. It builds a finding for an ordered pair of texts: a hash of each text (the texts are not copied), the score, the thresholds in force, and whether the measurement cleared its threshold. A finding can be digested with CNS, and `binds` checks that a CNS gate result carries the same subject and digest as that finding. Change either text, swap the pair, or change a threshold, and the binding fails. Binding does not prove who issued the result, that it passed, or that anything was authorized.
 
