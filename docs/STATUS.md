@@ -2,6 +2,8 @@
 
 Snapshot of verified state. Re-measure and update this file when the code or the tests change.
 
+Superseded: this snapshot has not been refreshed since 2026-11-10. Its CNS version (3.0.0), CCC pin (`737cf0e`), Link distance and test counts are out of date. The CNS extra now pins `v4.4.0` (`pyproject.toml`), CCC pins `9419341`, and current test counts and CI results are in the README.
+
 Last verified: 2026-11-10, on `main` at `5c1eff7` (merge of PR #15, which only changed docs after the code commit `737cf0e`). The GitHub Actions run for `5c1eff7` succeeded in all four jobs (Python 3.11 and 3.12, with and without CNS). The test counts below were re-run on `5c1eff7` the same day. Re-verify after the next merge and record the commit here.
 
 ## Test results
